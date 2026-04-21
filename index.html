@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lunas — Company Onepager Generator</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f4f3ef;
+    --surface: #ffffff;
+    --surface2: #eeede8;
+    --border: rgba(0,0,0,0.09);
+    --border2: rgba(0,0,0,0.16);
+    --text: #181816;
+    --text2: #65645f;
+    --text3: #9e9d97;
+    --accent: #111110;
+    --green: #1D9E75;
+    --red: #E24B4A;
+    --radius: 12px;
+    --radius-sm: 7px;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 3rem 1rem 6rem;
+  }
+  .container { width: 100%; max-width: 660px; }
+
+  /* Header */
+  header { display: flex; align-items: center; gap: 14px; margin-bottom: 2.25rem; }
+  .logo {
+    width: 44px; height: 44px; background: var(--accent);
+    border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .logo svg { width: 24px; height: 24px; }
+  header h1 { font-size: 21px; font-weight: 600; letter-spacing: -0.025em; }
+  header p { font-size: 13px; color: var(--text2); margin-top: 2px; }
+  header a { color: inherit; text-decoration: none; }
+  header a:hover { text-decoration: underline; }
+
+  /* Cards */
+  .card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 1.375rem 1.5rem; margin-bottom: 1rem; }
+  .card-label { font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1rem; }
+
+  /* Rules */
+  .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .rule { background: var(--surface2); border-radius: var(--radius-sm); padding: 0.6rem 0.8rem; }
+  .rule.full { grid-column: 1/-1; }
+  .rule-title { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+  .rule-desc { font-size: 11.5px; color: var(--text2); line-height: 1.5; }
+
+  /* Input row */
+  .input-row { display: flex; gap: 8px; }
+  input[type=text] {
+    flex: 1; background: var(--surface2); border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm); padding: 0.7rem 0.9rem;
+    font-size: 14px; color: var(--text); font-family: inherit; outline: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  input[type=text]:focus { border-color: rgba(0,0,0,0.35); background: var(--surface); }
+  input[type=text]::placeholder { color: var(--text3); }
+  .gen-btn {
+    background: var(--accent); color: #fff; border: none; border-radius: var(--radius-sm);
+    padding: 0.7rem 1.25rem; font-size: 13.5px; font-weight: 600; cursor: pointer;
+    font-family: inherit; white-space: nowrap; letter-spacing: -0.01em;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .gen-btn:hover { opacity: 0.82; }
+  .gen-btn:active { transform: scale(0.97); }
+  .gen-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+
+  /* Status */
+  .status {
+    display: flex; align-items: center; gap: 9px;
+    background: var(--surface2); border-radius: var(--radius-sm);
+    padding: 0.65rem 0.9rem; font-size: 13px; color: var(--text2);
+    margin-top: 0.75rem; min-height: 40px;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text3); flex-shrink: 0; }
+  .dot.ok { background: var(--green); }
+  .dot.err { background: var(--red); }
+  .spin {
+    width: 14px; height: 14px;
+    border: 1.5px solid var(--border2); border-top-color: var(--text);
+    border-radius: 50%; animation: spin 0.65s linear infinite; flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Output */
+  .output {
+    background: var(--surface2); border-radius: var(--radius-sm);
+    padding: 1.1rem; font-size: 12.5px; color: var(--text2);
+    line-height: 1.8; max-height: 320px; overflow-y: auto;
+    white-space: pre-wrap; font-family: 'SF Mono', 'Fira Code', monospace;
+    margin-top: 0.75rem; display: none;
+  }
+  .output.show { display: block; }
+  .actions { display: none; gap: 8px; margin-top: 0.75rem; }
+  .actions.show { display: flex; }
+  .action-btn {
+    flex: 1; background: transparent; border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm); padding: 0.55rem 0.75rem;
+    font-size: 12.5px; color: var(--text2); cursor: pointer;
+    font-family: inherit; font-weight: 500;
+    transition: background 0.12s, color 0.12s;
+  }
+  .action-btn:hover { background: var(--surface2); color: var(--text); }
+  .action-btn:active { transform: scale(0.98); }
+
+  /* Steps */
+  .steps { display: flex; flex-direction: column; gap: 12px; }
+  .step { display: flex; gap: 12px; align-items: flex-start; }
+  .step-n {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 0.5px solid var(--border2); font-size: 11px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text2); flex-shrink: 0; margin-top: 1px;
+  }
+  .step-t { font-size: 13px; color: var(--text2); line-height: 1.65; }
+  .step-t strong { color: var(--text); font-weight: 600; }
+
+  /* Footer */
+  footer { margin-top: 2.5rem; text-align: center; font-size: 12px; color: var(--text3); }
+  footer a { color: var(--text3); text-decoration: none; }
+  footer a:hover { color: var(--text2); }
+
+  @media (max-width: 480px) {
+    body { padding: 1.5rem 0.75rem 4rem; }
+    .rules { grid-template-columns: 1fr; }
+    .rule.full { grid-column: 1; }
+    header h1 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="8.5" stroke="white" stroke-width="1.6"/>
+        <path d="M12 3.5C7.5 3.5 5 7.5 5 12s2.5 8.5 7 8.5" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Lunas onepager generator</h1>
+      <p>Sales intelligence tool · <a href="https://www.lunas.pro/" target="_blank">lunas.pro</a></p>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="card-label">Built-in rules</div>
+    <div class="rules">
+      <div class="rule"><div class="rule-title">Format</div><div class="rule-desc">Single-page profile matching Lunas template</div></div>
+      <div class="rule"><div class="rule-title">Numbers</div><div class="rule-desc">Revenue in native currency + USD, employees, SKUs</div></div>
+      <div class="rule"><div class="rule-title">News order</div><div class="rule-desc">Latest → earliest with source links</div></div>
+      <div class="rule"><div class="rule-title">Contacts</div><div class="rule-desc">LinkedIn company URL always included</div></div>
+      <div class="rule"><div class="rule-title">Sources</div><div class="rule-desc">No Wikipedia — primary sources only</div></div>
+      <div class="rule"><div class="rule-title">File name</div><div class="rule-desc">company_name_profile.docx</div></div>
+      <div class="rule full"><div class="rule-title">Lunas partnership angles</div><div class="rule-desc">Tailored per company: 3D renders, interactive visualizers, trade show content, and sustainability storytelling — specific to their products and marketing channels.</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Generate onepager</div>
+    <div class="input-row">
+      <input type="text" id="company" placeholder="Company name or website URL…" />
+      <button class="gen-btn" id="genBtn" onclick="generate()">Generate →</button>
+    </div>
+    <div class="status" id="status">
+      <div class="dot" id="dot"></div>
+      <span id="statusText">Enter a company name or URL to begin</span>
+    </div>
+    <div class="output" id="output"></div>
+    <div class="actions" id="actions">
+      <button class="action-btn" onclick="copyContent()">Copy content</button>
+      <button class="action-btn" onclick="downloadTxt()">Download .txt</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">How to use</div>
+    <div class="steps">
+      <div class="step"><div class="step-n">1</div><div class="step-t">Type a <strong>company name</strong> (e.g. "Kaldewei") or paste a <strong>website URL</strong>. Hit Generate or press Enter.</div></div>
+      <div class="step"><div class="step-n">2</div><div class="step-t">The AI researches the company using live web search and drafts a structured onepager following all Lunas rules.</div></div>
+      <div class="step"><div class="step-n">3</div><div class="step-t">Copy the content or download it as a <strong>.txt file</strong>. To get a formatted Word document, paste the content into Claude.ai and ask for a .docx export.</div></div>
+    </div>
+  </div>
+
+  <footer>
+    Built for <a href="https://www.lunas.pro/" target="_blank">Lunas</a> sales team · Powered by Claude AI
+  </footer>
+
+</div>
+
+<script>
+  let lastOutput = '';
+  let lastCompany = '';
+
+  function setStatus(type, text) {
+    const dot = document.getElementById('dot');
+    document.getElementById('statusText').textContent = text;
+    if (type === 'loading') {
+      dot.outerHTML = '<div class="spin" id="dot"></div>';
+    } else {
+      const el = document.getElementById('dot');
+      if (el) el.className = 'dot' + (type === 'ok' ? ' ok' : type === 'err' ? ' err' : '');
+    }
+  }
+
+  async function generate() {
+    const company = document.getElementById('company').value.trim();
+    if (!company) return;
+
+    const btn = document.getElementById('genBtn');
+    const output = document.getElementById('output');
+    const actions = document.getElementById('actions');
+
+    btn.disabled = true;
+    output.classList.remove('show');
+    actions.classList.remove('show');
+    lastOutput = '';
+    lastCompany = company;
+
+    setStatus('loading', 'Researching company…');
+
+    try {
+      const res = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ company }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok || data.error) {
+        throw new Error(data.error || 'Server error');
+      }
+
+      lastOutput = data.result || '';
+      setStatus('ok', 'Onepager ready');
+      output.textContent = lastOutput;
+      output.classList.add('show');
+      actions.classList.add('show');
+    } catch (err) {
+      setStatus('err', 'Error: ' + (err.message || 'Something went wrong'));
+    }
+
+    btn.disabled = false;
+  }
+
+  function copyContent() {
+    if (!lastOutput) return;
+    navigator.clipboard.writeText(lastOutput).then(() => {
+      const btn = event.target;
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = orig, 1500);
+    });
+  }
+
+  function downloadTxt() {
+    if (!lastOutput) return;
+    const slug = lastCompany.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+    const filename = (slug || 'company') + '_profile.txt';
+    const blob = new Blob([lastOutput], { type: 'text/plain' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+  }
+
+  document.getElementById('company').addEventListener('keydown', e => {
+    if (e.key === 'Enter') generate();
+  });
+</script>
+</body>
+</html>
